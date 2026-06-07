@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}{{ chef.name }} — Chef Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-hero{background:linear-gradient(135deg,#1a202c,#2d3748);padding:40px 0;color:white;}
+.profile-top{display:flex;gap:32px;align-items:flex-start;}
+.profile-photo{
+  width:160px;height:160px;border-radius:16px;overflow:hidden;
+  border:4px solid rgba(255,255,255,0.2);flex-shrink:0;
+  background:#2d3748;display:flex;align-items:center;justify-content:center;font-size:72px;
+}
+.profile-photo img{width:100%;height:100%;object-fit:cover;}
+.profile-info h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;margin-bottom:6px;}
+.profile-info .city{font-size:15px;opacity:.75;margin-bottom:12px;}
+.profile-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;}
+.meta-item{background:rgba(255,255,255,0.1);border-radius:10px;padding:10px 16px;text-align:center;}
+.meta-item .val{font-size:20px;font-weight:900;display:block;}
+.meta-item .lbl{font-size:11px;opacity:.7;display:block;margin-top:2px;}
+
+.content-grid{display:grid;grid-template-columns:1fr 320px;gap:28px;margin-top:32px;}
+.detail-card{padding:28px;}
+.detail-section{margin-bottom:28px;}
+.detail-section h3{font-size:16px;font-weight:800;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border);}
+
+/* Booking sidebar */
+.booking-card{padding:24px;position:sticky;top:90px;}
+.booking-price{font-size:32px;font-weight:900;color:var(--primary);margin-bottom:4px;}
+.booking-price span{font-size:14px;color:var(--muted);font-weight:600;}
+
+/* Suggestions */
+.suggestions{padding:40px 0;}
+.suggestion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px;}
+.suggestion-card{
+  background:white;border-radius:12px;border:1px solid var(--border);
+  overflow:hidden;transition:transform .2s;
+}
+.suggestion-card:hover{transform:translateY(-3px);}
+.suggestion-img{height:130px;background:#f7f7f7;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.suggestion-img img{width:100%;height:100%;object-fit:cover;}
+.suggestion-body{padding:12px;}
+.suggestion-name{font-size:14px;font-weight:800;margin-bottom:4px;}
+.suggestion-price{font-size:13px;color:var(--primary);font-weight:800;}
+
+@media(max-width:900px){
+  .content-grid{grid-template-columns:1fr;}
+  .profile-top{flex-direction:column;align-items:center;text-align:center;}
+  .profile-meta{justify-content:center;}
+  .suggestion-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- PROFILE HERO -->
+<div class="profile-hero">
+  <div class="container">
+    <div class="profile-top">
+      <div class="profile-photo">
+        {% if chef.photo %}<img src="{{ chef.photo.url }}" alt="{{ chef.name }}">
+        {% else %}👨‍🍳{% endif %}
+      </div>
+      <div class="profile-info">
+        <h1>{{ chef.name }}</h1>
+        <div class="city">📍 {{ chef.city }}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          {% for c in chef.cuisine.all %}
+            <span class="badge badge-orange">{{ c.emoji }} {{ c.name }}</span>
+          {% endfor %}
+          {% if chef.available %}
+            <span class="badge badge-green">✅ Available</span>
+          {% else %}
+            <span class="badge badge-red">❌ Not Available</span>
+          {% endif %}
+        </div>
+        <div class="profile-meta">
+          <div class="meta-item"><span class="val">⭐ {{ chef.rating }}</span><span class="lbl">Rating</span></div>
+          <div class="meta-item"><span class="val">{{ chef.experience }}</span><span class="lbl">Yrs Exp</span></div>
+          <div class="meta-item"><span class="val">₹{{ chef.price }}</span><span class="lbl">Per Booking</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+  <div class="content-grid">
+
+    <!-- LEFT: Details -->
+    <div>
+      <div class="card detail-card" style="margin-top:28px;">
+        <div class="detail-section">
+          <h3>👨‍🍳 About {{ chef.name }}</h3>
+          <p style="font-size:15px;line-height:1.8;color:#4a5568;">{{ chef.description }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>🍽️ Cuisines Offered</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            {% for c in chef.cuisine.all %}
+              <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;color:#c2410c;">
+                {{ c.emoji }} {{ c.name }}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>📋 Chef Details</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:#f7fafc;border-radius:10px;padding:14px;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Experience</div>
+              <div style="font-size:18px;font-weight:900;">{{ chef.experience }} Years</div>
+            </div>
+            <div style="background:#f7fafc;border-radius:10px;padding:14px;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Rating</div>
+              <div style="font-size:18px;font-weight:900;">⭐ {{ chef.rating }} / 5.0</div>
+            </div>
+            <div style="background:#f7fafc;border-radius:10px;padding:14px;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Location</div>
+              <div style="font-size:18px;font-weight:900;">📍 {{ chef.city }}</div>
+            </div>
+            <div style="background:#f7fafc;border-radius:10px;padding:14px;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Status</div>
+              <div style="font-size:18px;font-weight:900;">{% if chef.available %}✅ Available{% else %}❌ Busy{% endif %}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Booking card -->
+    <div style="margin-top:28px;">
+      <div class="card booking-card">
+        <div class="booking-price">₹{{ chef.price }} <span>per booking</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Includes cooking at your home</p>
+
+        {% if user.is_authenticated %}
+          {% if chef.available %}
+            <a href="/book/{{ chef.pk }}/" class="btn btn-primary btn-full btn-lg">📅 Book This Chef</a>
+          {% else %}
+            <button class="btn btn-ghost btn-full btn-lg" disabled>Currently Unavailable</button>
+          {% endif %}
+        {% else %}
+          <a href="/login/?next=/book/{{ chef.pk }}/" class="btn btn-primary btn-full btn-lg">Login to Book</a>
+          <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">
+            Don't have an account? <a href="/register/" style="color:var(--primary);font-weight:700;">Sign up free</a>
+          </p>
+        {% endif %}
+
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--muted);">Experience</span>
+              <span style="font-weight:700;">{{ chef.experience }} years</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--muted);">Rating</span>
+              <span style="font-weight:700;">⭐ {{ chef.rating }}/5</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--muted);">Location</span>
+              <span style="font-weight:700;">{{ chef.city }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUGGESTED CHEFS -->
+{% if other_chefs %}
+<section class="suggestions">
+  <div class="container">
+    <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">Other Chefs You Might Like</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px;">Browse more talented chefs</p>
+    <div class="suggestion-grid">
+      {% for c in other_chefs %}
+      <div class="suggestion-card">
+        <div class="suggestion-img">
+          {% if c.photo %}<img src="{{ c.photo.url }}" alt="{{ c.name }}">{% else %}👨‍🍳{% endif %}
+        </div>
+        <div class="suggestion-body">
+          <div class="suggestion-name">{{ c.name }}</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">📍 {{ c.city }}</div>
+          <div class="suggestion-price">₹{{ c.price }}</div>
+          <a href="/chef/{{ c.pk }}/" class="btn btn-ghost btn-sm btn-full" style="margin-top:8px;">View</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

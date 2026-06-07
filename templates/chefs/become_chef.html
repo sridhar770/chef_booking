@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{% if edit %}Edit Chef Profile{% else %}Become a Chef{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>{% if edit %}✏️ Edit Chef Profile{% else %}👨‍🍳 Become a Chef{% endif %}</h1>
+    <p>{% if edit %}Update your chef details{% else %}Fill in your details and wait for admin approval{% endif %}</p>
+  </div>
+</div>
+
+<div class="container" style="max-width:680px;">
+  <div class="card" style="padding:32px;">
+
+    {% if not edit %}
+    <div class="alert alert-info" style="margin-bottom:24px;">
+      ℹ️ Your profile will be reviewed by our team. Once approved, you'll appear on the homepage.
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">❌ {{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          {{ form.name }}
+          {% if form.name.errors %}<div class="field-error">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">City *</label>
+          {{ form.city }}
+          {% if form.city.errors %}<div class="field-error">{{ form.city.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Experience (Years) *</label>
+          {{ form.experience }}
+          {% if form.experience.errors %}<div class="field-error">{{ form.experience.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price per Booking (₹) *</label>
+          {{ form.price }}
+          {% if form.price.errors %}<div class="field-error">{{ form.price.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Cuisines (select all that apply) *</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:#fafafa;border-radius:10px;border:1.5px solid var(--border);">
+          {% for checkbox in form.cuisine %}
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;padding:6px;">
+              {{ checkbox.tag }} {{ checkbox.choice_label }}
+            </label>
+          {% endfor %}
+        </div>
+        {% if form.cuisine.errors %}<div class="field-error">{{ form.cuisine.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Profile Photo</label>
+        {{ form.photo }}
+        {% if form.photo.errors %}<div class="field-error">{{ form.photo.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">About You / Description *</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="field-error">{{ form.description.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;font-weight:700;">
+          {{ form.available }} Available for bookings right now
+        </label>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
+          {% if edit %}💾 Save Changes{% else %}🚀 Submit for Approval{% endif %}
+        </button>
+        <a href="/profile/" class="btn btn-ghost btn-lg">Cancel</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+{% endblock %}

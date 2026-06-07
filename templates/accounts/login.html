@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-wrapper{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,#fafafa,#f0e4d7);}
+.auth-card{background:white;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,0.1);width:100%;max-width:440px;overflow:hidden;}
+.auth-top{background:linear-gradient(135deg,#e85d26,#c4471a);padding:32px;text-align:center;color:white;}
+.auth-top .logo{font-size:48px;margin-bottom:10px;}
+.auth-top h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;margin-bottom:4px;}
+.auth-top p{font-size:14px;opacity:.85;}
+.auth-body{padding:32px;}
+.auth-footer{text-align:center;margin-top:20px;font-size:14px;color:#718096;}
+.auth-footer a{color:#e85d26;font-weight:700;text-decoration:none;}
+.auth-footer a:hover{text-decoration:underline;}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#a0aec0;font-size:12px;font-weight:700;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-top">
+      <div class="logo">👨‍🍳</div>
+      <h1>Welcome Back!</h1>
+      <p>Sign in to your ChefBook account</p>
+    </div>
+
+    <div class="auth-body">
+
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert {% if msg.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+            {% if msg.tags == 'error' %}❌{% else %}✅{% endif %} {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">❌ {{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="field-error">⚠ {{ form.username.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}<div class="field-error">⚠ {{ form.password.errors.0 }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:8px;">🔐 Sign In</button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="/register/">Sign up free →</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

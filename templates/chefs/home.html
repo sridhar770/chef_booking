@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Find Personal Chefs{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,#1a202c 0%,#2d3748 60%,#e85d26 100%);
+  padding:80px 0 60px;color:white;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-content{position:relative;z-index:1;}
+.hero h1{font-family:'Playfair Display',serif;font-size:52px;font-weight:800;margin-bottom:16px;line-height:1.15;}
+.hero h1 span{color:#f6ad55;}
+.hero p{font-size:18px;opacity:.85;margin-bottom:36px;max-width:540px;margin-left:auto;margin-right:auto;}
+
+/* Search bar */
+.search-bar{
+  background:white;border-radius:14px;
+  padding:8px 8px 8px 20px;
+  display:flex;align-items:center;gap:8px;
+  max-width:580px;margin:0 auto 36px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.2);
+}
+.search-bar input{
+  flex:1;border:none;outline:none;
+  font-size:15px;font-family:inherit;
+  background:transparent;color:#1a202c;
+}
+.search-bar input::placeholder{color:#a0aec0;}
+.search-bar button{
+  background:var(--primary);color:white;
+  border:none;padding:10px 22px;border-radius:10px;
+  font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;
+  transition:background .2s;white-space:nowrap;
+}
+.search-bar button:hover{background:var(--primary-d);}
+
+/* Stats row */
+.hero-stats{display:flex;justify-content:center;gap:40px;}
+.hero-stat .num{font-size:28px;font-weight:900;display:block;}
+.hero-stat .lbl{font-size:13px;opacity:.7;}
+
+/* ── FILTERS ── */
+.filters-bar{
+  background:white;border-bottom:1px solid var(--border);
+  padding:14px 0;position:sticky;top:64px;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.filters-inner{
+  max-width:1200px;margin:0 auto;padding:0 24px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.filter-chip{
+  padding:6px 14px;border-radius:20px;
+  font-size:13px;font-weight:700;
+  border:1.5px solid var(--border);background:white;
+  cursor:pointer;font-family:inherit;transition:all .2s;
+  color:var(--muted);
+}
+.filter-chip:hover,.filter-chip.active{
+  border-color:var(--primary);background:#fff5f0;color:var(--primary);
+}
+.filter-label{font-size:13px;font-weight:800;color:var(--muted);margin-right:4px;}
+.price-input{
+  padding:6px 12px;border-radius:8px;
+  border:1.5px solid var(--border);
+  font-size:13px;font-family:inherit;
+  width:110px;outline:none;
+}
+.price-input:focus{border-color:var(--primary);}
+
+/* ── CHEF GRID ── */
+.chefs-section{padding:40px 0;}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.results-count{font-size:14px;color:var(--muted);font-weight:700;}
+.chefs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;}
+
+/* Chef Card */
+.chef-card{
+  background:white;border-radius:16px;
+  border:1px solid var(--border);
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  overflow:hidden;transition:transform .2s,box-shadow .2s;
+}
+.chef-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.12);}
+.chef-card-img{
+  height:200px;background:#f7f7f7;overflow:hidden;position:relative;
+}
+.chef-card-img img{width:100%;height:100%;object-fit:cover;}
+.chef-card-img-placeholder{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#f6f0eb,#f0e4d7);font-size:64px;
+}
+.chef-badge{
+  position:absolute;top:10px;right:10px;
+  background:rgba(0,0,0,0.7);color:white;
+  padding:4px 10px;border-radius:20px;
+  font-size:11px;font-weight:800;backdrop-filter:blur(4px);
+}
+.chef-card-body{padding:18px;}
+.chef-name{font-size:17px;font-weight:900;margin-bottom:4px;}
+.chef-city{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;}
+.chef-cuisines{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.cuisine-tag{
+  padding:3px 10px;border-radius:20px;
+  font-size:11px;font-weight:700;
+  background:#fff7ed;color:#c2410c;
+  border:1px solid #fed7aa;
+}
+.chef-stats{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.chef-rating{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;}
+.chef-exp{font-size:12px;color:var(--muted);font-weight:600;}
+.chef-price{font-size:20px;font-weight:900;color:var(--primary);}
+.chef-price span{font-size:12px;color:var(--muted);font-weight:600;}
+.chef-card-footer{display:flex;gap:8px;}
+
+/* No results */
+.no-results{text-align:center;padding:60px 20px;color:var(--muted);}
+.no-results .icon{font-size:56px;margin-bottom:16px;}
+.no-results h3{font-size:20px;font-weight:800;color:var(--text);margin-bottom:8px;}
+
+/* ── HOW IT WORKS ── */
+.how-section{background:#1a202c;padding:60px 0;color:white;}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:32px;}
+.step{text-align:center;}
+.step-num{
+  width:52px;height:52px;border-radius:50%;
+  background:var(--primary);color:white;
+  font-size:20px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;
+}
+.step h3{font-size:16px;font-weight:800;margin-bottom:8px;}
+.step p{font-size:13px;opacity:.7;line-height:1.6;}
+
+@media(max-width:768px){
+  .hero h1{font-size:32px;}
+  .hero-stats{gap:20px;}
+  .steps{grid-template-columns:1fr;}
+  .chefs-grid{grid-template-columns:1fr;}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-content">
+    <h1>Book a Personal Chef<br>for Your <span>Home</span></h1>
+    <p>Authentic Indian cuisine, delivered by professional chefs. Book in minutes, dine in style.</p>
+
+    <!-- Search -->
+    <form method="get" action="/">
+      <div class="search-bar">
+        <span style="font-size:20px;">🔍</span>
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by chef name, cuisine, city...">
+        {% if selected_cuisine %}<input type="hidden" name="cuisine" value="{{ selected_cuisine }}">{% endif %}
+        <button type="submit">Search Chefs</button>
+      </div>
+    </form>
+
+    <!-- Stats -->
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="num">{{ total_chefs }}+</span><span class="lbl">Expert Chefs</span></div>
+      <div class="hero-stat"><span class="num">15+</span><span class="lbl">Cuisines</span></div>
+      <div class="hero-stat"><span class="num">500+</span><span class="lbl">Happy Customers</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CUISINE FILTER -->
+<div class="filters-bar">
+  <div class="filters-inner">
+    <span class="filter-label">Filter:</span>
+    <a href="/" class="filter-chip {% if not selected_cuisine %}active{% endif %}">🍽️ All</a>
+    {% for c in cuisines %}
+      <a href="?cuisine={{ c.id }}{% if query %}&q={{ query }}{% endif %}"
+         class="filter-chip {% if selected_cuisine == c.id|stringformat:'s' %}active{% endif %}">
+        {{ c.emoji }} {{ c.name }}
+      </a>
+    {% endfor %}
+
+    <!-- Price filter -->
+    <form method="get" action="/" style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+      {% if selected_cuisine %}<input type="hidden" name="cuisine" value="{{ selected_cuisine }}">{% endif %}
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      <span class="filter-label">Max ₹</span>
+      <input class="price-input" type="number" name="max_price" value="{{ max_price }}" placeholder="e.g. 2000" min="0">
+      <button type="submit" class="filter-chip active" style="cursor:pointer;">Apply</button>
+    </form>
+  </div>
+</div>
+
+<!-- CHEFS GRID -->
+<section class="chefs-section">
+  <div class="container">
+    <div class="results-header">
+      <div>
+        <h2 style="font-size:22px;font-weight:800;">
+          {% if query %}Results for "{{ query }}"{% else %}Available Chefs{% endif %}
+        </h2>
+        <p class="results-count">{{ chefs|length }} chef{{ chefs|length|pluralize }} found</p>
+      </div>
+      {% if user.is_authenticated %}
+        <a href="/become-chef/" class="btn btn-primary">👨‍🍳 Become a Chef</a>
+      {% else %}
+        <a href="/register/" class="btn btn-primary">Sign Up to Book</a>
+      {% endif %}
+    </div>
+
+    {% if chefs %}
+      <div class="chefs-grid">
+        {% for chef in chefs %}
+        <div class="chef-card">
+          <div class="chef-card-img">
+            {% if chef.photo %}
+              <img src="{{ chef.photo.url }}" alt="{{ chef.name }}">
+            {% else %}
+              <div class="chef-card-img-placeholder">👨‍🍳</div>
+            {% endif %}
+            <div class="chef-badge">⭐ {{ chef.rating }}</div>
+          </div>
+          <div class="chef-card-body">
+            <div class="chef-name">{{ chef.name }}</div>
+            <div class="chef-city">📍 {{ chef.city }}</div>
+            <div class="chef-cuisines">
+              {% for c in chef.cuisine.all %}
+                <span class="cuisine-tag">{{ c.emoji }} {{ c.name }}</span>
+              {% endfor %}
+            </div>
+            <div class="chef-stats">
+              <div class="chef-rating">
+                ⭐ {{ chef.rating }} &nbsp;·&nbsp;
+                <span class="chef-exp">{{ chef.experience }} yrs exp</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <div>
+                <div class="chef-price">₹{{ chef.price }} <span>/ booking</span></div>
+              </div>
+              {% if chef.available %}
+                <span class="badge badge-green">Available</span>
+              {% else %}
+                <span class="badge badge-red">Busy</span>
+              {% endif %}
+            </div>
+            <div class="chef-card-footer">
+              <a href="/chef/{{ chef.pk }}/" class="btn btn-ghost btn-sm" style="flex:1;text-align:center;">View Profile</a>
+              {% if user.is_authenticated %}
+                <a href="/book/{{ chef.pk }}/" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">Book Now</a>
+              {% else %}
+                <a href="/login/" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">Book Now</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="no-results">
+        <div class="icon">🔍</div>
+        <h3>No chefs found</h3>
+        <p>Try a different search term or remove filters.</p>
+        <a href="/" class="btn btn-primary" style="margin-top:16px;">Clear Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div style="text-align:center;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:32px;font-weight:800;color:white;margin-bottom:8px;">How It Works</h2>
+      <p style="color:#a0aec0;font-size:15px;">Book a personal chef in 3 simple steps</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Browse Chefs</h3>
+        <p>Explore verified chefs by cuisine, city, and price. Read their profiles and ratings.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Make a Booking</h3>
+        <p>Pick your date, time, and number of guests. Add any special requests.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Enjoy Your Meal</h3>
+        <p>Your chef arrives and cooks fresh at your home. Sit back and enjoy!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

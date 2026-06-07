@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Logged Out{% endblock %}
+
+{% block content %}
+<div style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,#fafafa,#f0e4d7);">
+  <div style="background:white;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,0.1);padding:52px 48px;max-width:420px;width:100%;text-align:center;">
+
+    <div style="font-size:72px;margin-bottom:16px;animation:wave 1.5s infinite;display:inline-block;transform-origin:70% 70%;">👋</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:800;margin-bottom:8px;">See you soon!</h2>
+    <p style="color:#718096;font-size:15px;line-height:1.7;margin-bottom:32px;">You've been logged out successfully. Come back anytime to book amazing chefs!</p>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <a href="/login/"    class="btn btn-primary btn-lg">🔐 Sign Back In</a>
+      <a href="/register/" class="btn btn-ghost btn-lg">✨ Create New Account</a>
+      <a href="/"          class="btn btn-ghost btn-lg">🏠 Browse Chefs</a>
+    </div>
+
+    <p style="margin-top:24px;font-size:13px;color:#a0aec0;" id="redirect-msg">
+      Redirecting to login in <span id="count" style="color:#e85d26;font-weight:800;">8</span>s...
+    </p>
+  </div>
+</div>
+
+<style>
+@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(20deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(20deg)}80%{transform:rotate(-5deg)}}
+</style>
+
+<script>
+let c = 8;
+const el = document.getElementById('count');
+const t = setInterval(() => {
+  c--;
+  el.textContent = c;
+  if (c <= 0) { clearInterval(t); window.location.href = '/login/'; }
+}, 1000);
+</script>
+{% endblock %}
